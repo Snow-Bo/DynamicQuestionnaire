@@ -1,0 +1,240 @@
+<main class="edit-container" #editPanel>
+  <header class="edit-heading">
+    <h1>{{ quizId ? '編輯問卷' : '新增問卷' }}</h1>
+    <a routerLink="/admin/list">返回問卷管理</a>
+  </header>
+
+  <p *ngIf="loadingQuiz" class="notice" role="status">正在載入問卷…</p>
+  <p *ngIf="loadError" class="notice notice--error" role="alert">{{ loadError }}</p>
+  <ng-container *ngIf="!loadingQuiz && !loadError">
+
+  <!-- ====================================== -->
+  <!-- Tabs 頁籤切換 -->
+  <!-- ====================================== -->
+  <div class="tabs">
+    <button
+      [class.active]="currentTab === 'basic'"
+      (click)="showTab('basic')"
+      [attr.aria-current]="currentTab === 'basic' ? 'step' : null"
+      [disabled]="isLoading"
+    >
+      基本資料
+    </button>
+
+    <button
+      [class.active]="currentTab === 'questions'"
+      (click)="goToQuestionsStep()"
+      [attr.aria-current]="currentTab === 'questions' ? 'step' : null"
+      [disabled]="isLoading"
+    >
+      題目設定
+    </button>
+
+    <button
+      [class.active]="currentTab === 'preview'"
+      (click)="goToPreview()"
+      [attr.aria-current]="currentTab === 'preview' ? 'step' : null"
+      [disabled]="isLoading"
+    >
+      預覽與發布
+    </button>
+  </div>
+
+  <!-- ====================================== -->
+  <!-- Step 1: 基本資料 -->
+  <!-- ====================================== -->
+  <div *ngIf="currentTab === 'basic'" class="tab-content">
+    <h2>問卷基本資料</h2>
+
+    <div class="form-group">
+      <label for="quiz-title">問卷名稱 *</label>
+      <input id="quiz-title"
+        type="text"
+        [(ngModel)]="title"
+        placeholder="請輸入問卷名稱(50字以下)"
+        maxlength="50"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="quiz-description">問卷說明 *</label>
+      <textarea id="quiz-description"
+        [(ngModel)]="description"
+        placeholder="請為問卷添加說明(300字以下)"
+        maxlength="300"
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="quiz-start">開始日期 *</label>
+      <input id="quiz-start"
+        type="date"
+        [(ngModel)]="startDate"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="quiz-end">結束日期 *</label>
+      <input id="quiz-end"
+        type="date"
+        [(ngModel)]="endDate"
+      >
+    </div>
+
+    <div class="actions">
+      <!-- 🌟 改為呼叫 onCancel() 函式，確保返回後台 -->
+      <button type="button" (click)="onCancel()">取消</button>
+      <button (click)="goToQuestionsStep()" class="btn-primary">下一步：設定題目</button>
+    </div>
+  </div>
+
+  <!-- ====================================== -->
+  <!-- Step 2: 題目設定 -->
+  <!-- ====================================== -->
+  <div *ngIf="currentTab === 'questions'" class="tab-content">
+    <h2>問卷題目設定</h2>
+
+    <!-- Question Form -->
+    <div class="question-editor">
+      <div class="form-group">
+        <label for="question-title">題目</label>
+        <input id="question-title"
+          type="text"
+          [(ngModel)]="qTitle"
+          placeholder="請輸入題目"
+          maxlength="200"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="question-type">題型</label>
+        <select id="question-type" [(ngModel)]="qType" (ngModelChange)="changeQuestionType()">
+          <option value="SINGLE">單選題</option>
+          <option value="MULTI">多選題</option>
+          <option value="TEXT">簡答題</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="checkbox" [(ngModel)]="qIsRequired">
+          必填
+        </label>
+      </div>
+
+      <!-- Options -->
+      <div *ngIf="qType !== 'TEXT'" class="options-pane">
+        <label>選項</label>
+        <div *ngFor="let opt of options; let i = index" class="option-item">
+          <span>{{ opt.optionCode }}</span>
+          <input
+            type="text"
+            [(ngModel)]="opt.optionText"
+            placeholder="請輸入選項內容(30字以下)"
+            maxlength="30"
+          >
+          <button type="button" (click)="removeOption(i)" [attr.aria-label]="'移除選項 ' + opt.optionCode">移除</button>
+        </div>
+
+        <button type="button" (click)="addOption()">+ 新增選項</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" (click)="resetQuestionForm()">清除</button>
+        <button type="button" (click)="saveQuestion()" class="btn-primary">
+          {{ editingQuestionIndex !== null ? '更新題目' : '新增題目' }}
+        </button>
+      </div>
+    </div>
+
+    <hr>
+
+    <!-- Question List -->
+    <h3>已建立題目（{{ questions.length }}）</h3>
+    <p *ngIf="!questions.length" class="notice">填好上方欄位後，按「新增題目」將題目加入問卷。</p>
+    <div *ngFor="let q of questions; let i = index" class="question-card">
+      <h4>
+        {{ q.questionNum }}. {{ q.title }}
+        <span *ngIf="q.isRequired" class="text-red">*</span>
+      </h4>
+
+      <p>{{ q.type === 'SINGLE' ? '單選題' : q.type === 'MULTI' ? '多選題' : '簡答題' }} · {{ q.isRequired ? '必填' : '選填' }}</p>
+
+      <ul *ngIf="q.type !== 'TEXT'">
+        <li *ngFor="let opt of q.options">
+          {{ opt.optionCode }}. {{ opt.optionText }}
+        </li>
+      </ul>
+
+      <div class="actions">
+        <button (click)="editQuestion(i)">編輯</button>
+        <button (click)="deleteQuestion(i)" class="btn-danger">刪除</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" (click)="showTab('basic')">返回基本資料</button>
+      <button (click)="goToPreview()" class="btn-primary">預覽問卷</button>
+    </div>
+  </div>
+
+  <!-- ====================================== -->
+  <!-- Step 3: 預覽與送出 -->
+  <!-- ====================================== -->
+  <div *ngIf="currentTab === 'preview'" class="tab-content">
+    <h2>{{ title }}</h2>
+    <p>{{ description }}</p>
+    <p>開放日期：{{ startDate }} 至 {{ endDate }}</p>
+    <p class="field-hint">儲存草稿後只有管理頁可見。發布後，填答者可在開放日期內作答。</p>
+
+    <hr>
+
+    <div *ngFor="let q of questions" class="preview-q">
+      <h4>
+        {{ q.questionNum }}. {{ q.title }}
+        <span *ngIf="q.isRequired" class="text-red">*</span>
+      </h4>
+
+      <!-- Single / Multi -->
+      <div *ngIf="q.type !== 'TEXT'">
+        <div *ngFor="let opt of q.options">
+          <label>
+            <input
+              [type]="q.type === 'SINGLE' ? 'radio' : 'checkbox'"
+              disabled
+            >
+            {{ opt.optionCode }}. {{ opt.optionText }}
+          </label>
+        </div>
+      </div>
+
+      <!-- Text -->
+      <div *ngIf="q.type === 'TEXT'">
+        <textarea disabled placeholder="簡答題"></textarea>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button (click)="showTab('questions')" [disabled]="isLoading">返回修改</button>
+      <button (click)="submitQuiz(false)" [disabled]="isLoading">
+        {{ isLoading ? '處理中…' : (isPublished ? '改存草稿' : '儲存草稿') }}
+      </button>
+      <button (click)="submitQuiz(true)" class="btn-primary" [disabled]="isLoading">
+        {{ isLoading ? '處理中…' : '發布問卷' }}
+      </button>
+    </div>
+  </div>
+
+  </ng-container>
+
+  <!-- ====================================== -->
+  <!-- Validation Modal (錯誤提示) -->
+  <!-- ====================================== -->
+  <div class="modal-overlay" *ngIf="validationError">
+    <div class="modal-content text-center" role="alert">
+      <p>{{ validationError }}</p>
+      <button (click)="validationError = ''" class="btn-primary">確定</button>
+    </div>
+  </div>
+
+</main>

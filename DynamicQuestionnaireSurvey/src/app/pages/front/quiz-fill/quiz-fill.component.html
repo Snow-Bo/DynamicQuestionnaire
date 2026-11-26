@@ -1,0 +1,151 @@
+<main class="fill-container" #fillPanel>
+  <p *ngIf="loadingQuiz" class="notice" role="status">正在載入問卷…</p>
+  <section *ngIf="loadError" class="notice notice--error" role="alert">
+    <h2>{{ quizTitle || '無法填寫問卷' }}</h2>
+    <p>{{ loadError }}</p>
+    <div class="search-actions">
+      <button *ngIf="canRetry" type="button" class="tavern-control" (click)="loadQuiz()">重新載入</button>
+      <button type="button" class="tavern-control" (click)="onCancel()">返回問卷列表</button>
+    </div>
+  </section>
+
+  <!-- Step 1: 填寫 (左右雙頁分流) -->
+  <div *ngIf="!loadingQuiz && !loadError && step === 'fill'" class="fill-wrapper-grid">
+
+    <!-- 🌟 左側書頁：填寫者資料 -->
+    <div class="book-left-page">
+      <h2>{{ quizTitle }}</h2>
+      <p class="quiz-description" *ngIf="quizDescription">{{ quizDescription }}</p>
+      <p class="field-hint">標有「必填」或 * 的欄位需要完成。</p>
+
+      <div class="user-info-pane">
+        <h3>填寫者資料</h3>
+        <div class="form-group">
+          <label for="respondent-name">姓名 *</label>
+          <input id="respondent-name" type="text" [(ngModel)]="name" placeholder="請輸入姓名" maxlength="50" autocomplete="nope">
+        </div>
+        <div class="form-group">
+          <label for="respondent-phone">電話 *</label>
+          <input id="respondent-phone" type="tel" [(ngModel)]="phone" placeholder="例如：0900111222" maxlength="20" autocomplete="nope">
+        </div>
+        <div class="form-group">
+          <label for="respondent-email">電子信箱 *</label>
+          <input id="respondent-email" type="email" [(ngModel)]="email" placeholder="test@mail.com" autocomplete="nope">
+        </div>
+        <div class="form-group">
+          <label for="respondent-age">年齡（選填）</label>
+          <input id="respondent-age" type="number" [(ngModel)]="age" placeholder="請輸入年齡" min="1" max="150" autocomplete="nope">
+        </div>
+      </div>
+    </div>
+
+    <!-- 🌟 右側書頁：題目與按鈕區塊 -->
+    <div class="book-right-page">
+      <h2>問卷題目</h2>
+      <div *ngFor="let q of questions" class="question-item">
+        <h3>
+          {{ q.questionNum }}、{{ q.title }}
+          <span class="question-kind">{{ q.type === 'SINGLE' ? '單選' : q.type === 'MULTI' ? '多選' : '簡答' }}<span *ngIf="q.isRequired"> · 必填</span></span>
+        </h3>
+
+        <!-- SINGLE -->
+        <div *ngIf="q.type === 'SINGLE'">
+          <div *ngFor="let opt of q.options">
+            <label>
+              <input
+                type="radio"
+                [name]="'question-' + q.id"
+                [value]="opt.id"
+                [checked]="answerMap[q.id].selectedOptions?.includes(opt.id)"
+                (change)="onSingleSelect(q.id, opt.id)"
+              >
+              {{ opt.optionCode }}、{{ opt.optionText }}
+            </label>
+          </div>
+        </div>
+
+        <!-- MULTI -->
+        <div *ngIf="q.type === 'MULTI'">
+          <div *ngFor="let opt of q.options">
+            <label>
+              <input
+                type="checkbox"
+                [checked]="answerMap[q.id].selectedOptions?.includes(opt.id)"
+                (change)="onMultiSelect(q.id, opt.id, $event)"
+              >
+              {{ opt.optionCode }}、{{ opt.optionText }}
+            </label>
+          </div>
+        </div>
+
+        <!-- TEXT -->
+        <div *ngIf="q.type === 'TEXT' && answerMap[q.id]">
+          <textarea
+            [(ngModel)]="answerMap[q.id].answerText"
+            placeholder="請輸入您的回答"
+            maxlength="1000"
+            [attr.aria-label]="q.title"
+            autocomplete="nope"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- 按鈕區塊 -->
+      <div class="actions">
+        <!-- 🌟 改為綁定事件呼叫 onCancel() 函式 -->
+        <button type="button" (click)="onCancel()">返回問卷列表</button>
+        <button (click)="goToConfirm()" class="btn-primary" [disabled]="isLoading">
+          檢查填答內容
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Step 2: 確認頁 -->
+  <div *ngIf="step === 'confirm'" class="confirm-pane">
+    <h2>確認填答內容</h2>
+    <p class="field-hint">確認後請按「送出問卷」，才會完成填答。</p>
+
+    <div class="summary-card">
+      <p><strong>姓名：</strong> {{ name }}</p>
+      <p><strong>手機：</strong> {{ phone }}</p>
+      <p><strong>信箱：</strong> {{ email }}</p>
+      <p><strong>年齡：</strong> {{ age || '未填寫' }}</p>
+    </div>
+
+    <div *ngFor="let q of questions" class="summary-q">
+      <p><strong>{{ q.questionNum }}. {{ q.title }}</strong></p>
+
+      <p *ngIf="q.type === 'TEXT'">
+        回答： {{ answerMap[q.id].answerText || '未填寫' }}
+      </p>
+
+      <p *ngIf="q.type !== 'TEXT'">
+        已選項目： {{ getSelectedOptionTexts(q) }}
+      </p>
+    </div>
+
+    <div class="actions">
+      <button type="button" (click)="setStep('fill')" [disabled]="isLoading">返回修改</button>
+      <button (click)="submit()" class="btn-primary" [disabled]="isLoading">
+        {{ isLoading ? '送出中…' : '送出問卷' }}
+      </button>
+    </div>
+  </div>
+
+  <section *ngIf="step === 'submitted'" class="confirm-pane" role="status">
+    <h2>問卷已送出</h2>
+    <p>謝謝你完成「{{ quizTitle }}」。</p>
+    <button type="button" class="tavern-control" routerLink="/front/list">返回公開問卷</button>
+  </section>
+
+  <!-- Modal Error -->
+  <div class="modal-overlay" *ngIf="errorMessage">
+    <div class="modal-content text-center" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button (click)="errorMessage = ''" class="btn-primary">確定</button>
+    </div>
+  </div>
+
+</main>

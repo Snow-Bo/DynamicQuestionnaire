@@ -1,0 +1,71 @@
+<div class="tavern-background">
+  <main class="front-list-container">
+    <div class="header-bar">
+      <h2>公開問卷</h2>
+      <button type="button" (click)="goToLogin()" class="btn-secondary">管理問卷</button>
+    </div>
+
+    <form class="search-bar search-controls" (ngSubmit)="loadQuizzes(0)" aria-label="搜尋問卷">
+      <label class="search-field search-field--title">
+        問卷名稱
+        <input type="search" [(ngModel)]="searchTitle" name="title" placeholder="輸入部分名稱">
+      </label>
+      <label class="search-field">
+        開始日期
+        <input type="date" [(ngModel)]="startDate" name="startDate">
+      </label>
+      <label class="search-field">
+        結束日期
+        <input type="date" [(ngModel)]="endDate" name="endDate">
+      </label>
+      <div class="search-actions">
+        <button type="submit" [disabled]="isLoading">搜尋</button>
+        <button type="button" (click)="clearFilters()" [disabled]="isLoading || !hasFilters">清除條件</button>
+      </div>
+    </form>
+
+    <p *ngIf="filterError" class="notice notice--error" role="alert">{{ filterError }}</p>
+    <p *ngIf="isLoading" class="notice" role="status">正在載入問卷…</p>
+    <div *ngIf="!isLoading && errorMessage" class="notice notice--error" role="alert">
+      <p>{{ errorMessage }}</p>
+      <button type="button" class="tavern-control" (click)="loadQuizzes(currentPage)">重新載入</button>
+    </div>
+
+    <div *ngIf="!isLoading && !errorMessage && quizzes.length === 0" class="notice" role="status">
+      <strong>{{ hasAppliedFilters ? '找不到符合條件的問卷' : '目前沒有公開問卷' }}</strong>
+      <p *ngIf="hasAppliedFilters">可以調整問卷名稱或日期，再搜尋一次。</p>
+    </div>
+
+    <table class="quiz-table readable-table" aria-label="公開問卷" *ngIf="!isLoading && !errorMessage && quizzes.length">
+      <thead>
+        <tr>
+          <th scope="col">編號</th>
+          <th scope="col">問卷名稱</th>
+          <th scope="col">狀態</th>
+          <th scope="col">開始日期</th>
+          <th scope="col">結束日期</th>
+          <th scope="col">操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let q of quizzes">
+          <td data-label="編號">{{ q.id }}</td>
+          <td data-label="問卷名稱" class="quiz-name">{{ q.title }}</td>
+          <td data-label="狀態"><span class="quiz-status" [class.quiz-status--open]="q.status === 'IN_PROGRESS'">{{ getStatusText(q.status) }}</span></td>
+          <td data-label="開始日期">{{ q.startDate || '—' }}</td>
+          <td data-label="結束日期">{{ q.endDate || '—' }}</td>
+          <td data-label="操作">
+            <button *ngIf="q.status === 'IN_PROGRESS'" type="button" (click)="fillQuiz(q.id)" class="btn-primary">填寫問卷</button>
+            <span *ngIf="q.status !== 'IN_PROGRESS'">{{ q.status === 'NOT_STARTED' ? '尚未開放填寫' : '已停止收件' }}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <nav *ngIf="!isLoading && !errorMessage && totalPages > 1" class="pagination" aria-label="問卷分頁">
+      <button type="button" (click)="loadQuizzes(currentPage - 1)" [disabled]="currentPage === 0">上一頁</button>
+      <span>第 {{ currentPage + 1 }} 頁，共 {{ totalPages }} 頁</span>
+      <button type="button" (click)="loadQuizzes(currentPage + 1)" [disabled]="currentPage + 1 >= totalPages">下一頁</button>
+    </nav>
+  </main>
+</div>

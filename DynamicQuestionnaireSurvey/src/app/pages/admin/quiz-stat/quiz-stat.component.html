@@ -1,0 +1,73 @@
+<main class="stat-container">
+  <header class="stat-heading">
+    <h2>{{ statData?.title || '問卷統計' }}</h2>
+    <a routerLink="/admin/list">返回問卷管理</a>
+  </header>
+
+  <p *ngIf="isLoading" class="notice" role="status">正在載入統計與填答紀錄…</p>
+  <div *ngIf="errorMessage" class="notice notice--error" role="alert">
+    <p>{{ errorMessage }}</p>
+    <button *ngIf="quizId" type="button" class="tavern-control" (click)="loadData()">重新載入</button>
+  </div>
+
+  <ng-container *ngIf="!isLoading && !errorMessage && statData as stats">
+    <div class="tabs" role="group" aria-label="統計頁面">
+      <button type="button" [class.active]="activeTab === 'statistics'" [attr.aria-pressed]="activeTab === 'statistics'" (click)="switchTab('statistics')">統計結果</button>
+      <button type="button" [class.active]="activeTab === 'responses'" [attr.aria-pressed]="activeTab === 'responses'" (click)="switchTab('responses')">填答紀錄</button>
+    </div>
+
+    <section [hidden]="activeTab !== 'statistics'" class="tab-content">
+      <p>共 {{ stats.totalRespondents }} 人填答</p>
+      <p *ngIf="!stats.totalRespondents" class="notice">目前還沒有填答紀錄，收到回覆後會在這裡顯示統計。</p>
+      <div *ngFor="let q of stats.totalRespondents ? stats.questionStats : []" class="stat-card">
+        <h3>{{ q.questionNum }}. {{ q.title }}</h3>
+
+        <ng-container *ngIf="q.type !== 'TEXT'">
+          <div *ngIf="hasVotes(q)" class="chart-container" aria-hidden="true">
+            <canvas [id]="'pie-chart-' + q.questionId"></canvas>
+          </div>
+          <ul *ngIf="hasVotes(q); else noVotes" class="option-breakdown">
+            <li *ngFor="let option of q.optionStats">
+              {{ option.optionText }}：{{ option.count }} 人
+            </li>
+          </ul>
+          <ng-template #noVotes><p class="field-hint">這題還沒有人選擇選項。</p></ng-template>
+        </ng-container>
+
+        <div *ngIf="q.type === 'TEXT'">
+          <button type="button" (click)="toggleTextAnswers(q.questionId)" [attr.aria-expanded]="!!textAnswersOpenMap[q.questionId]" class="btn-secondary">
+            {{ textAnswersOpenMap[q.questionId] ? '收起簡答' : '查看簡答（' + (q.textAnswers?.length || 0) + ' 則）' }}
+          </button>
+          <div *ngIf="textAnswersOpenMap[q.questionId]" class="text-answer-list">
+            <ul *ngIf="q.textAnswers?.length; else noAnswers">
+              <li *ngFor="let ans of q.textAnswers; let i = index">{{ i + 1 }}. {{ ans }}</li>
+            </ul>
+            <ng-template #noAnswers><p>這題還沒有人填寫。</p></ng-template>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section [hidden]="activeTab !== 'responses'" class="tab-content">
+      <p *ngIf="!responses.length" class="notice">尚無填答紀錄。</p>
+      <table *ngIf="responses.length" class="readable-table" aria-label="填答紀錄">
+        <thead>
+          <tr>
+            <th scope="col">編號</th><th scope="col">姓名</th><th scope="col">電話</th>
+            <th scope="col">電子信箱</th><th scope="col">年齡</th><th scope="col">填寫時間</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of responses">
+            <td data-label="編號">{{ r.id }}</td>
+            <td data-label="姓名">{{ r.userName }}</td>
+            <td data-label="電話">{{ r.userPhone }}</td>
+            <td data-label="電子信箱">{{ r.userEmail }}</td>
+            <td data-label="年齡">{{ r.userAge ?? '未填寫' }}</td>
+            <td data-label="填寫時間">{{ r.submittedAt | date:'yyyy-MM-dd HH:mm' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </ng-container>
+</main>

@@ -1,0 +1,110 @@
+/* src/styles.scss */
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+
+  /* 全站預設背景 (酒館 Tavern)，登入頁會因為 login.container 被蓋住 */
+  background-color: #1a0f07;
+  background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4)), url('assets/Tavern_20260808_193907.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  font-family: "LXGW WenKai TC", "Microsoft JhengHei", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Shared notices and controls use the existing parchment and wood colors. */
+.notice {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #f8eed6;
+  border: 1px solid #9c763f;
+  border-left: 4px solid #8c5830;
+  border-radius: 4px;
+  color: #32200f;
+  line-height: 1.5;
+}
+.notice p { margin: 0 0 6px; }
+.notice p:last-child { margin: 4px 0 0; }
+.notice--error { background: #fff1e2; border-left-color: #8b2e23; color: #611d16; }
+.field-hint { color: #54371f; font-size: .9rem; line-height: 1.45; }
+
+.tavern-control {
+  background: linear-gradient(#5c3a21, #361f0e);
+  color: #f4e8d4;
+  border: 1px solid #291508;
+  border-radius: 4px;
+  padding: 7px 12px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.search-controls, .header-bar, .header-tools, .action-bar, .row-actions, .search-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.search-field {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 132px;
+  min-width: 0;
+  font-weight: bold;
+}
+.search-field--title { flex-basis: 155px; }
+.search-field input { width: 100%; min-width: 0; }
+.search-actions { align-self: end; }
+.quiz-status {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #eddfc5;
+  color: #3b2a1a;
+  white-space: nowrap;
+}
+.quiz-status--open { background: #e6e9ca; color: #32431e; }
+.quiz-name { overflow-wrap: anywhere; }
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid #9a601d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .search-field--title { flex-basis: 100%; }
+  .search-actions { width: 100%; }
+
+  .readable-table, .readable-table tbody, .readable-table tr { display: block; }
+  .readable-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .readable-table tr {
+    margin: 0 0 10px;
+    padding: 6px 8px;
+    border: 1px solid #9c763f;
+    border-radius: 4px;
+    background: #f8eed6;
+  }
+  .readable-table td[data-label] {
+    display: grid;
+    grid-template-columns: 5.5em minmax(0, 1fr);
+    gap: 6px;
+    padding: 6px 3px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .readable-table td[data-label]::before { content: attr(data-label); font-weight: bold; color: #54371f; }
+  .readable-table td.mobile-hidden { display: none; }
+}

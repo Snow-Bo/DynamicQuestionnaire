@@ -1,0 +1,45 @@
+<div class="login-tavern-background">
+  <main class="login-scroll-container">
+    <div class="login-card">
+      <h2>{{ isRegisterMode ? '建立帳號' : '登入問卷管理' }}</h2>
+
+      <form (ngSubmit)="onSubmit()" [attr.aria-busy]="isLoading">
+        <div *ngIf="isRegisterMode" class="form-group">
+          <label for="register-name">姓名</label>
+          <input id="register-name" type="text" [(ngModel)]="name" name="name" maxlength="50" autocomplete="name" required>
+          <label for="register-phone">電話</label>
+          <input id="register-phone" type="tel" [(ngModel)]="phone" name="phone" maxlength="20" autocomplete="tel" required>
+          <label for="register-age">年齡（選填）</label>
+          <input id="register-age" type="number" [(ngModel)]="age" name="age" min="1" max="150">
+        </div>
+
+        <div class="form-group">
+          <label for="login-account">{{ isRegisterMode ? '電子信箱' : '帳號或電子信箱' }}</label>
+          <input id="login-account" [type]="isRegisterMode ? 'email' : 'text'" [(ngModel)]="email" name="email"
+                 maxlength="100" [autocomplete]="isRegisterMode ? 'email' : 'username'" autocapitalize="none" required>
+        </div>
+        <div class="form-group">
+          <label for="login-password">密碼</label>
+          <input id="login-password" type="password" [(ngModel)]="password" name="password"
+                 minlength="8" maxlength="12" [autocomplete]="isRegisterMode ? 'new-password' : 'current-password'"
+                 aria-describedby="password-hint" required>
+          <small id="password-hint" class="field-hint">8 至 12 個字元</small>
+        </div>
+
+        <p *ngIf="errorMessage" class="notice notice--error" role="alert">{{ errorMessage }}</p>
+        <p *ngIf="successMessage" class="notice" role="status">{{ successMessage }}</p>
+
+        <button type="submit" class="btn-submit" [disabled]="isLoading">
+          {{ isLoading ? (isRegisterMode ? '註冊中…' : '登入中…') : (isRegisterMode ? '註冊' : '登入') }}
+        </button>
+      </form>
+
+      <button type="button" class="toggle-link" (click)="toggleMode()" [disabled]="isLoading">
+        {{ isRegisterMode ? '已有帳號？返回登入' : '建立新帳號' }}
+      </button>
+      <div class="back-front-section">
+        <button type="button" routerLink="/front/list" class="btn-secondary">返回公開問卷</button>
+      </div>
+    </div>
+  </main>
+</div>

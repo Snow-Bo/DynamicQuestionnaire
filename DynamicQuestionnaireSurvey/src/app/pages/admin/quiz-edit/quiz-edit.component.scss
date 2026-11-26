@@ -1,0 +1,475 @@
+/* =========================================================
+   填問卷 / 建立問卷頁面
+   專用背景 (全螢幕鋪滿木框背景)
+   ========================================================= */
+
+:host {
+  position: fixed !important;
+  inset: 0 !important;
+
+  width: 100vw !important;
+  height: 100vh !important;
+
+  display: block !important;
+
+  z-index: 99999 !important;
+
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+
+  background-color: #361f0e !important;
+  background-image: url('../../../../assets/LogInandSignUp_20260808_193907.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+
+/* =========================================================
+   最外層：精準對齊到右側書頁範圍（位置再往上移）
+   ========================================================= */
+
+.edit-container {
+  width: 35vw;
+  max-width: 460px;
+  height: 75vh;
+
+  /* 往上移：將上邊距改為 6vh */
+  margin: 6vh auto 0 48vw;
+
+  padding: 10px 20px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+
+  color: #2c1605;
+  text-shadow: none;
+
+  font-family:
+    'Playfair Display',
+    'Noto Serif TC',
+    'Microsoft JhengHei',
+    serif;
+
+  box-sizing: border-box;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(92, 58, 33, 0.5);
+    border-radius: 3px;
+  }
+}
+
+
+/* =========================================================
+   Tabs 頁籤
+   ========================================================= */
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+
+  button {
+    padding: 6px 14px;
+
+    background:
+      linear-gradient(
+        180deg,
+        #5c3a21 0%,
+        #361f0e 100%
+      );
+
+    color: #f4e8d4;
+    font-weight: bold;
+    font-size: 0.85rem;
+    border: 2px solid #140a02;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    &:hover {
+      background:
+        linear-gradient(
+          180deg,
+          #70472a 0%,
+          #4a2a14 100%
+        );
+    }
+
+    &.active {
+      background:
+        linear-gradient(
+          180deg,
+          #70472a 0%,
+          #4a2a14 100%
+        );
+      box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8);
+    }
+  }
+}
+
+
+/* =========================================================
+   表單區塊 (仿羊皮紙質感)
+   ========================================================= */
+
+.form-group {
+  margin-bottom: 12px;
+
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #3b1e08;
+  }
+
+  input,
+  textarea,
+  select {
+    padding: 8px 12px;
+    background: rgba(227, 206, 174, 0.35);
+    border: 1px solid rgba(74, 45, 23, 0.5);
+    border-bottom: 2px solid #4a2d17;
+    border-radius: 3px;
+    color: #261204;
+    font-weight: 900;
+    font-size: 0.95rem;
+    box-shadow: inset 1px 1px 3px rgba(54, 31, 14, 0.15);
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      background: rgba(235, 216, 187, 0.6);
+      border-color: #5c3a21;
+      box-shadow: inset 1px 1px 4px rgba(54, 31, 14, 0.3), 0 0 4px rgba(92, 58, 33, 0.5);
+    }
+
+    &::placeholder {
+      color: #7d5a3c;
+      font-weight: 600;
+    }
+  }
+
+  textarea {
+    min-height: 70px;
+    resize: vertical;
+  }
+}
+
+
+/* =========================================================
+   選項編輯區
+   ========================================================= */
+
+.options-pane {
+  margin-top: 8px;
+
+  .option-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+
+    span {
+      font-weight: bold;
+      color: #3b1e08;
+      min-width: 25px;
+    }
+
+    input {
+      flex: 1;
+    }
+
+    button {
+      padding: 4px 10px;
+      background: linear-gradient(180deg, #5c3a21 0%, #361f0e 100%);
+      color: #f4e8d4;
+      border: 2px solid #140a02;
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover {
+        background: linear-gradient(180deg, #70472a 0%, #4a2a14 100%);
+      }
+    }
+  }
+
+  > button {
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #5c3a21 0%, #361f0e 100%);
+    color: #f4e8d4;
+    font-weight: bold;
+    border: 2px solid #140a02;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background: linear-gradient(180deg, #70472a 0%, #4a2a14 100%);
+    }
+  }
+}
+
+
+/* =========================================================
+   題目卡片
+   ========================================================= */
+
+.question-card {
+  border-bottom: 1px dashed rgba(74, 42, 18, 0.6);
+  padding: 8px 0;
+
+  h4 {
+    font-weight: 900;
+    color: #3b1e08;
+  }
+
+  p {
+    font-weight: 700;
+    color: #4a2a14;
+  }
+
+  ul {
+    margin: 4px 0;
+    padding-left: 20px;
+
+    li {
+      font-weight: 700;
+      color: #3b1e08;
+    }
+  }
+}
+
+
+/* =========================================================
+   按鈕區
+   ========================================================= */
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+
+  button {
+    padding: 6px 14px;
+    background:
+      linear-gradient(
+        180deg,
+        #5c3a21 0%,
+        #361f0e 100%
+      );
+    color: #f4e8d4;
+    font-weight: bold;
+    border: 2px solid #140a02;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover {
+      background:
+        linear-gradient(
+          180deg,
+          #70472a 0%,
+          #4a2a14 100%
+        );
+    }
+
+    &:disabled {
+      background: #c2b6a8;
+      color: #6b635a;
+      border-color: #8c8275;
+      cursor: not-allowed;
+    }
+  }
+
+  .btn-primary {
+    background:
+      linear-gradient(
+        180deg,
+        #3a5c21 0%,
+        #182e0a 100%
+      );
+    border: 2px solid #0b1404;
+
+    &:hover {
+      background:
+        linear-gradient(
+          180deg,
+          #4a752a 0%,
+          #23400e 100%
+        );
+    }
+  }
+
+  .btn-danger {
+    background:
+      linear-gradient(
+        180deg,
+        #a83232 0%,
+        #5c1a1a 100%
+      );
+    border: 2px solid #2b0a0a;
+
+    &:hover {
+      background:
+        linear-gradient(
+          180deg,
+          #c94a4a 0%,
+          #7a1f1f 100%
+        );
+    }
+  }
+}
+
+
+/* =========================================================
+   預覽區
+   ========================================================= */
+
+.preview-q {
+  margin-bottom: 15px;
+
+  h4 {
+    font-weight: 900;
+    color: #3b1e08;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 70px;
+    background: rgba(227, 206, 174, 0.35);
+    border: 1px solid rgba(74, 45, 23, 0.5);
+    border-radius: 3px;
+    resize: none;
+    box-sizing: border-box;
+    color: #261204;
+  }
+}
+
+
+/* =========================================================
+   Modal
+   ========================================================= */
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: rgba(235, 216, 187, 0.95);
+  padding: 20px 30px;
+  border-radius: 6px;
+  border: 2px solid #5c3a21;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+
+  p {
+    font-weight: 900;
+    color: #1a0f07;
+    margin-bottom: 15px;
+  }
+}
+
+
+/* =========================================================
+   錯誤訊息
+   ========================================================= */
+
+.validation-error {
+  margin: 8px 0;
+  padding: 6px 10px;
+  background: rgba(168, 50, 50, 0.15);
+  border: 1px solid rgba(168, 50, 50, 0.6);
+  color: #6b1111;
+  font-weight: 800;
+  border-radius: 4px;
+}
+
+
+/* =========================================================
+   必填 *
+   ========================================================= */
+
+.text-red {
+  color: #a83232;
+  font-weight: 900;
+}
+
+
+/* =========================================================
+   手機版響應式
+   ========================================================= */
+
+@media (max-width: 768px) {
+  :host {
+    background-position: center center;
+  }
+
+  .edit-container {
+    width: 90vw;
+    height: 85vh;
+    max-width: none;
+    margin: 5vh auto;
+    padding: 12px;
+  }
+
+  .tabs {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}
+
+.edit-container {
+  width: min(27vw, 405px);
+  height: auto;
+  max-height: 59vh;
+  margin: 9vh auto 0 46.8vw;
+  padding: 20px 24px;
+  background: rgba(248, 236, 209, .95);
+  border: 1px solid #a58051;
+  border-radius: 6px;
+  line-height: 1.55;
+}
+.edit-heading { margin: 0 0 14px; }
+.edit-heading h1 { margin: 0 0 4px; font-size: 1.45rem; }
+.edit-heading a { color: #54371f; text-underline-offset: 3px; }
+.question-card, .preview-q, .tab-content > p { overflow-wrap: anywhere; }
+.option-item input { min-width: 0; }
+.modal-content { max-width: calc(100% - 32px); }
+
+.tabs { flex-wrap: wrap; }
+
+@media (max-width: 950px) {
+  .edit-container {
+    width: min(460px, calc(100% - 24px));
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    margin: 16px auto;
+    padding: 16px;
+  }
+  .tabs { flex-wrap: wrap; }
+}

@@ -1,0 +1,258 @@
+/* 強制覆蓋全域背景，設定為相對定位以供子元素絕對定位對齊 */
+.login-tavern-background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-image: url('../../../assets/aaa_20260808_193907.png') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  z-index: 999;
+}
+
+/* 內容區塊 - 保持原本舒適的外觀大小，位置往上移以完整收納註冊表單 */
+.login-scroll-container {
+  position: absolute;
+  top: 14vh;
+  left: 49.3vw;
+  width: 27vw;
+  max-width: 440px;
+  height: 52vh;
+  padding: 12px 18px;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow-y: auto;
+
+  color: #000000;
+  font-family: 'Playfair Display', 'Noto Serif TC', 'Microsoft JhengHei', serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 登入卡片內部 */
+.login-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.9rem;
+    font-weight: 900;
+    color: #000000;
+    text-shadow: 1px 1px 1px rgba(255, 255, 255, 0.6);
+    letter-spacing: 2px;
+    text-align: center;
+  }
+
+  .subtitle {
+    margin: 0 0 12px 0;
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #2b1402;
+    text-align: center;
+    border-bottom: 2px dashed rgba(74, 42, 18, 0.6);
+    padding-bottom: 8px;
+  }
+}
+
+/* 表單群組與輸入框 - 保持舒適的大小與微調間距 */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  input {
+    width: 100%;
+    padding: 9px 13px;
+    background: rgba(255, 248, 235, 0.85);
+    border: 1px solid rgba(92, 58, 33, 0.7);
+    border-bottom: 2px solid #2e1402;
+    border-radius: 3px;
+
+    color: #000000;
+    font-weight: 900;
+    font-size: 1.02rem;
+    font-family: inherit;
+    box-shadow: inset 1px 1px 4px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+
+    &:focus {
+      outline: none;
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #3e1b04;
+      box-shadow: 0 0 5px rgba(92, 58, 33, 0.8);
+    }
+
+    &::placeholder {
+      color: #5c3a21;
+      font-weight: 800;
+    }
+  }
+}
+
+/* 提交按鈕 (登入/註冊) - 厚實木牌質感 */
+.btn-submit {
+  width: 100%;
+  padding: 9px 20px;
+  margin-top: 6px;
+  background: linear-gradient(180deg, #5c3a21 0%, #361f0e 100%);
+  color: #f4e8d4;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 1.05rem;
+  border: 2px solid #140a02;
+  border-radius: 4px;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+  cursor: pointer;
+  letter-spacing: 2px;
+  transition: all 0.1s ease-in-out;
+
+  &:hover:not(:disabled) {
+    background: linear-gradient(180deg, #70472a 0%, #4a2a14 100%);
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  }
+
+  &:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: 0px 0px 2px rgba(0, 0, 0, 0.8);
+  }
+
+  &:disabled {
+    background: #4a443e;
+    color: #9c9288;
+    border-color: #2b2723;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+}
+
+/* 切換登入/註冊模式文字連結 */
+.toggle-link {
+  margin-top: 10px;
+  text-align: center;
+  color: #1a0a00;
+  font-weight: 900;
+  font-size: 0.98rem;
+  cursor: pointer;
+  text-decoration: underline;
+  transition: color 0.2s;
+
+  &:hover {
+    color: #6e3a10;
+  }
+}
+
+/* 返回前台按鈕區域 */
+.back-front-section {
+  margin-top: 8px;
+  text-align: center;
+
+  .btn-secondary {
+    padding: 7px 15px;
+    background: linear-gradient(180deg, #44474b 0%, #1a1c1e 100%);
+    border: 2px solid #0a0a0a;
+    border-radius: 4px;
+    color: #e0e0e0;
+    font-weight: bold;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    transition: all 0.1s;
+
+    &:hover {
+      background: linear-gradient(180deg, #5a5e63 0%, #292b2e 100%);
+    }
+  }
+}
+
+/* 錯誤訊息彈窗 (Modal) */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+
+  .modal-content {
+    background: #fdf6eb;
+    border: 3px solid #3e1b04;
+    border-radius: 6px;
+    padding: 25px 35px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8);
+    text-align: center;
+    max-width: 320px;
+
+    p {
+      margin-bottom: 20px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #1a0f07;
+    }
+
+    .btn-primary {
+      padding: 8px 20px;
+      background: linear-gradient(180deg, #3a5c21 0%, #182e0a 100%);
+      color: #fff;
+      font-weight: bold;
+      border: 2px solid #0b1404;
+      border-radius: 4px;
+      cursor: pointer;
+
+      &:hover {
+        background: linear-gradient(180deg, #4a752a 0%, #23400e 100%);
+      }
+    }
+  }
+}
+
+/* 捲軸樣式美化 */
+.login-scroll-container::-webkit-scrollbar {
+  width: 6px;
+}
+.login-scroll-container::-webkit-scrollbar-track {
+  background: transparent;
+}
+.login-scroll-container::-webkit-scrollbar-thumb {
+  background: #361f0e;
+  border-radius: 3px;
+}
+
+.login-card form .form-group label { font-weight: 800; }
+.login-card form .form-group { gap: 4px; }
+.login-card h2 { margin-bottom: 14px; }
+.login-card .toggle-link {
+  align-self: center;
+  background: transparent;
+  border: 0;
+  padding: 6px;
+  font-family: inherit;
+}
+
+@media (max-width: 950px), (max-height: 660px) {
+  .login-scroll-container {
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(420px, calc(100% - 32px));
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    padding: 20px;
+    background: #efe0bd;
+    border: 2px solid #6b4423;
+    border-radius: 6px;
+    box-shadow: 0 5px 18px #1a0f07aa;
+  }
+
+  .login-card h2 { font-size: 1.5rem; }
+}

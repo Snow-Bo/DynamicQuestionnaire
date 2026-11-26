@@ -1,0 +1,15 @@
+# Local environment and generated data
+.env
+.env.*
+!.env.example
+node_modules/
+build/
+dist/
+.gradle/
+.angular/
+.idea/
+db-backups/
+backups/
+*.dump
+*.sql.gz
+*.log
