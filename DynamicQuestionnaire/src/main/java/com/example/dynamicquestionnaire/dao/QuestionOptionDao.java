@@ -12,7 +12,7 @@ import java.util.List;
 @Repository
 public interface QuestionOptionDao extends JpaRepository<QuestionOption, Long> {
 
-    List<QuestionOption> findByQuestionId(Long questionId);
+    List<QuestionOption> findByQuestionIdOrderByIdAsc(Long questionId);
 
     // 刪除整份問卷底下的所有選項 (透過子查詢)
     @Modifying

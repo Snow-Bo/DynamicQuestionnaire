@@ -1,8 +1,6 @@
 package com.example.dynamicquestionnaire.dto;
 
-import com.example.dynamicquestionnaire.constants.ValidationMsg;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
@@ -16,8 +14,8 @@ public class SubmitAnswersRequest {
     private RespondentRequest user; // 改用 RespondentRequest
 
     @Valid
-    @NotEmpty(message = ValidationMsg.ANSWER_LIST_EMPTY)
-    private List<SingleAnswerRequest> answers;
+    @NotNull
+    private List<@NotNull SingleAnswerRequest> answers;
 
     // Getters and Setters
     public Long getQuizId() { return quizId; }

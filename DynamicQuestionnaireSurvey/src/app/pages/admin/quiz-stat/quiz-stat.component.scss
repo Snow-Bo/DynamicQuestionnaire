@@ -12,7 +12,7 @@
 
   background-color: #361f0e !important;
   /* 🌟 換成指定的佈告欄背景圖片 */
-  background-image: url('../../../../assets/Tavern_20260808_193907.png') !important;
+  background-image: var(--tavern-image) !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;

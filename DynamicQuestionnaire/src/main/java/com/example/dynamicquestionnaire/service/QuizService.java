@@ -24,6 +24,8 @@ public class QuizService {
     @Autowired private QuizDao quizDao;
     @Autowired private QuestionDao questionDao;
     @Autowired private QuestionOptionDao questionOptionDao;
+    @Autowired private QuizResponseDao quizResponseDao;
+    @Autowired private ResponseDetailDao responseDetailDao;
 
     @Transactional(rollbackFor = Exception.class)
     public void createQuiz(QuizRequest request, Long userId) {
@@ -80,7 +82,7 @@ public class QuizService {
                 .orElseThrow(() -> new RuntimeException("Quiz not found with id: " + id));
 
         // 1. 嚴格檢查是否為建立者本人
-        if (quiz.getUserId() != null && !quiz.getUserId().equals(userId)) {
+        if (!userId.equals(quiz.getUserId())) {
             throw new IllegalArgumentException("You are not authorized to delete this quiz.");
         }
 
@@ -90,7 +92,9 @@ public class QuizService {
             throw new IllegalArgumentException("進行中或尚未開始的問卷無法刪除！");
         }
 
-        // 通過檢查後，執行刪除題目、選項與主檔
+        // 先刪除填答明細與填答紀錄，再刪除問卷內容。
+        responseDetailDao.deleteByQuizId(id);
+        quizResponseDao.deleteByQuizId(id);
         questionOptionDao.deleteByQuizId(id);
         questionDao.deleteByQuizId(id);
         quizDao.deleteQuizByIdAndUserId(id, userId);
@@ -151,34 +155,26 @@ public class QuizService {
 
     @Transactional(readOnly = true)
     public QuizResponseDto getQuizById(Long id) {
-        Quiz quiz = quizDao.findQuizById(id)
-                .orElseThrow(() -> new RuntimeException("Quiz not found with id: " + id));
+        return convertToQuizDto(findQuiz(id));
+    }
 
-        QuizResponseDto dto = new QuizResponseDto();
-        dto.setId(quiz.getId());
-        dto.setTitle(quiz.getTitle());
-        dto.setDescription(quiz.getDescription());
-        dto.setStartDate(quiz.getStartDate());
-        dto.setEndDate(quiz.getEndDate());
-        dto.setIsPublished(quiz.getIsPublished());
-        dto.setStatus(calculateStatus(quiz.getIsPublished(), quiz.getStartDate(), quiz.getEndDate()));
-        dto.setUserId(quiz.getUserId());
-
-        List<QuestionResponse> questions = getQuestionsByQuizId(id);
-        dto.setQuestions(questions);
-
-        return dto;
+    @Transactional(readOnly = true)
+    public QuizResponseDto getPublishedQuizById(Long id) {
+        return convertToQuizDto(requirePublishedQuiz(id));
     }
 
     @Transactional(readOnly = true)
     public QuizResponseDto getQuizByIdForUser(Long id, Long userId) {
-        Quiz quiz = quizDao.findQuizById(id)
-                .orElseThrow(() -> new RuntimeException("Quiz not found with id: " + id));
+        Quiz quiz = findQuiz(id);
 
         if (quiz.getUserId() != null && !quiz.getUserId().equals(userId)) {
             throw new IllegalArgumentException("You are not authorized to access this quiz.");
         }
 
+        return convertToQuizDto(quiz);
+    }
+
+    private QuizResponseDto convertToQuizDto(Quiz quiz) {
         QuizResponseDto dto = new QuizResponseDto();
         dto.setId(quiz.getId());
         dto.setTitle(quiz.getTitle());
@@ -189,16 +185,30 @@ public class QuizService {
         dto.setStatus(calculateStatus(quiz.getIsPublished(), quiz.getStartDate(), quiz.getEndDate()));
         dto.setUserId(quiz.getUserId());
 
-        List<QuestionResponse> questions = getQuestionsByQuizId(id);
-        dto.setQuestions(questions);
+        dto.setQuestions(loadQuestions(quiz.getId()));
 
         return dto;
     }
 
     @Transactional(readOnly = true)
-    public List<QuestionResponse> getQuestionsByQuizId(Long quizId) {
-        quizDao.findQuizById(quizId)
-                .orElseThrow(() -> new RuntimeException("Quiz not found with id: " + quizId));
+    public List<QuestionResponse> getPublishedQuestionsByQuizId(Long quizId) {
+        return loadQuestions(requirePublishedQuiz(quizId).getId());
+    }
+
+    Quiz requirePublishedQuiz(Long id) {
+        Quiz quiz = findQuiz(id);
+        if (!Boolean.TRUE.equals(quiz.getIsPublished())) {
+            throw new IllegalArgumentException("Quiz is not published.");
+        }
+        return quiz;
+    }
+
+    private Quiz findQuiz(Long id) {
+        return quizDao.findQuizById(id)
+                .orElseThrow(() -> new RuntimeException("Quiz not found with id: " + id));
+    }
+
+    private List<QuestionResponse> loadQuestions(Long quizId) {
         List<Question> questions = questionDao.findByQuizId(quizId);
         return questions.stream().map(this::convertToQuestionDto).collect(Collectors.toList());
     }
@@ -240,7 +250,7 @@ public class QuizService {
         qDto.setType(question.getType());
         qDto.setIsRequired(question.getIsRequired());
 
-        List<QuestionOption> options = questionOptionDao.findByQuestionId(question.getId());
+        List<QuestionOption> options = questionOptionDao.findByQuestionIdOrderByIdAsc(question.getId());
         List<OptionResponse> oDtos = options.stream().map(o -> {
             OptionResponse oDto = new OptionResponse();
             oDto.setId(o.getId());

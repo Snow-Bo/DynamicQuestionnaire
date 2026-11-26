@@ -5,7 +5,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-image: url('../../../assets/aaa_20260808_193907.png') !important;
+  background-image: var(--login-image) !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;

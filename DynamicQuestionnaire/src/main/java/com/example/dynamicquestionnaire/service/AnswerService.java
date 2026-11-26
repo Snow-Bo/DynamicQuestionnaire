@@ -76,12 +76,16 @@ public class AnswerService {
         List<Question> questions = questionDao.findByQuizId(quizId);
         Map<Long, Question> questionMap = questions.stream()
                 .collect(Collectors.toMap(Question::getId, Function.identity()));
+        Set<Long> answeredQuestionIds = new HashSet<>();
 
         // 6. 處理每一題答案
         for (SingleAnswerRequest ansReq : request.getAnswers()) {
             Question question = questionMap.get(ansReq.getQuestionId());
             if (question == null) {
                 throw new IllegalArgumentException("Invalid question ID: " + ansReq.getQuestionId());
+            }
+            if (!answeredQuestionIds.add(question.getId())) {
+                throw new IllegalArgumentException("Question #" + question.getQuestionNum() + " has duplicate answers.");
             }
 
             // 必填檢查
@@ -106,7 +110,14 @@ public class AnswerService {
                 responseDetailDao.save(detail);
             } else {
                 if (!CollectionUtils.isEmpty(ansReq.getSelectedOptions())) {
-                    for (Long optionId : ansReq.getSelectedOptions()) {
+                    List<Long> selectedOptions = ansReq.getSelectedOptions();
+                    if (question.getType() == QuestionType.SINGLE && selectedOptions.size() > 1) {
+                        throw new IllegalArgumentException("Question #" + question.getQuestionNum() + " accepts only one option.");
+                    }
+                    if (new HashSet<>(selectedOptions).size() != selectedOptions.size()) {
+                        throw new IllegalArgumentException("Question #" + question.getQuestionNum() + " has duplicate options.");
+                    }
+                    for (Long optionId : selectedOptions) {
                         QuestionOption option = questionOptionDao.findById(optionId)
                                 .orElseThrow(() -> new IllegalArgumentException("Invalid option ID: " + optionId));
                         if (!option.getQuestionId().equals(question.getId())) {
@@ -119,6 +130,11 @@ public class AnswerService {
                         responseDetailDao.save(detail);
                     }
                 }
+            }
+        }
+        for (Question question : questions) {
+            if (Boolean.TRUE.equals(question.getIsRequired()) && !answeredQuestionIds.contains(question.getId())) {
+                throw new IllegalArgumentException("Question #" + question.getQuestionNum() + " is required.");
             }
         }
     }
@@ -135,10 +151,12 @@ public class AnswerService {
     // 統計（前台）
     // =========================
     @Transactional(readOnly = true)
-    public QuizStatisticsResponse getQuizStatistics(Long quizId) {
-        Quiz quiz = quizDao.findQuizById(quizId)
-                .orElseThrow(() -> new RuntimeException("Quiz not found with id: " + quizId));
+    public QuizStatisticsResponse getPublicQuizStatistics(Long quizId) {
+        return buildQuizStatistics(quizService.requirePublishedQuiz(quizId));
+    }
 
+    private QuizStatisticsResponse buildQuizStatistics(Quiz quiz) {
+        Long quizId = quiz.getId();
         long totalRespondents = quizResponseDao.countByQuizId(quizId);
 
         QuizStatisticsResponse statResponse = new QuizStatisticsResponse();
@@ -158,21 +176,20 @@ public class AnswerService {
 
             if (q.getType() != QuestionType.TEXT) {
                 List<ResponseDetail> details = responseDetailDao.findByQuestionId(q.getId());
-                Map<Long, Long> optionCounts = new HashMap<>();
+                Map<Long, Set<Long>> respondentsByOption = new HashMap<>();
                 for (ResponseDetail detail : details) {
                     if (detail.getOptionId() != null) {
-                        Long optionId = detail.getOptionId();
-                        optionCounts.put(optionId, optionCounts.getOrDefault(optionId, 0L) + 1);
+                        respondentsByOption.computeIfAbsent(detail.getOptionId(), id -> new HashSet<>())
+                                .add(detail.getResponseId());
                     }
                 }
                 List<OptionStatDto> optStats = new ArrayList<>();
-                for (Map.Entry<Long, Long> entry : optionCounts.entrySet()) {
-                    QuestionOption option = questionOptionDao.findById(entry.getKey()).orElse(null);
-                    if (option == null) continue;
+                for (QuestionOption option : questionOptionDao.findByQuestionIdOrderByIdAsc(q.getId())) {
+                    long count = respondentsByOption.getOrDefault(option.getId(), Collections.emptySet()).size();
                     double percentage = totalRespondents > 0
-                            ? Math.round((entry.getValue() * 100.0 / totalRespondents) * 100.0) / 100.0
+                            ? Math.round((count * 100.0 / totalRespondents) * 100.0) / 100.0
                             : 0.0;
-                    optStats.add(new OptionStatDto(option.getOptionCode(), entry.getValue(), percentage));
+                    optStats.add(new OptionStatDto(option.getOptionText(), count, percentage));
                 }
                 qStat.setOptionStats(optStats);
             }
@@ -205,6 +222,6 @@ public class AnswerService {
         if (quiz.getUserId() == null || !quiz.getUserId().equals(userId)) {
             throw new IllegalArgumentException("You are not authorized to view statistics for this quiz.");
         }
-        return getQuizStatistics(quizId);
+        return buildQuizStatistics(quiz);
     }
 }

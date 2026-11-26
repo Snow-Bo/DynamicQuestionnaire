@@ -1,4 +1,10 @@
 /* src/styles.scss */
+:root {
+  --tavern-image: url('assets/Tavern_20260808_193907.png');
+  --book-image: url('assets/LogInandSignUp_20260808_193907.png');
+  --login-image: url('assets/aaa_20260808_193907.png');
+}
+
 html, body {
   margin: 0;
   padding: 0;
@@ -8,7 +14,7 @@ html, body {
 
   /* 全站預設背景 (酒館 Tavern)，登入頁會因為 login.container 被蓋住 */
   background-color: #1a0f07;
-  background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4)), url('assets/Tavern_20260808_193907.png');
+  background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.4)), var(--tavern-image);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

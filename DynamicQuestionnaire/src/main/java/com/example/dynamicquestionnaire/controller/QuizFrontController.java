@@ -35,13 +35,13 @@ public class QuizFrontController {
     // 👇 建議補上：讓前台使用者點進問卷頁面時，能拿到完整問卷資訊（標題、描述、時間與題目）
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<QuizResponseDto>> getFrontQuizById(@PathVariable("id") Long id) {
-        QuizResponseDto quiz = quizService.getQuizById(id);
+        QuizResponseDto quiz = quizService.getPublishedQuizById(id);
         return ResponseEntity.ok(ApiResponse.success("Success", quiz));
     }
 
     @GetMapping("/{id}/questions")
     public ResponseEntity<ApiResponse<List<QuestionResponse>>> getQuestions(@PathVariable("id") Long id) {
-        List<QuestionResponse> questions = quizService.getQuestionsByQuizId(id);
+        List<QuestionResponse> questions = quizService.getPublishedQuestionsByQuizId(id);
         return ResponseEntity.ok(ApiResponse.success("Success", questions));
     }
 
@@ -53,7 +53,7 @@ public class QuizFrontController {
 
     @GetMapping("/{id}/statistics")
     public ResponseEntity<ApiResponse<QuizStatisticsResponse>> getPublicStatistics(@PathVariable("id") Long id) {
-        QuizStatisticsResponse stats = answerService.getQuizStatistics(id);
+        QuizStatisticsResponse stats = answerService.getPublicQuizStatistics(id);
         return ResponseEntity.ok(ApiResponse.success("Success", stats));
     }
 }
