@@ -10,14 +10,10 @@
         問卷名稱
         <input type="search" [(ngModel)]="searchTitle" name="title" placeholder="輸入部分名稱">
       </label>
-      <label class="search-field">
-        開始日期
-        <input type="date" [(ngModel)]="startDate" name="startDate">
-      </label>
-      <label class="search-field">
-        結束日期
-        <input type="date" [(ngModel)]="endDate" name="endDate">
-      </label>
+      <app-quiz-date-filter class="search-field" inputId="quiz-start-date" label="開始日期"
+                            [(value)]="startDate" />
+      <app-quiz-date-filter class="search-field" inputId="quiz-end-date" label="結束日期"
+                            [(value)]="endDate" />
       <div class="search-actions">
         <button type="submit" [disabled]="isLoading">搜尋</button>
         <button type="button" (click)="clearFilters()" [disabled]="isLoading || !hasFilters">清除條件</button>
@@ -40,11 +36,11 @@
       <thead>
         <tr>
           <th scope="col">編號</th>
-          <th scope="col">問卷名稱</th>
+          <th scope="col" class="quiz-name-heading">問卷名稱</th>
           <th scope="col">狀態</th>
           <th scope="col">開始日期</th>
           <th scope="col">結束日期</th>
-          <th scope="col">操作</th>
+          <th scope="col" class="quiz-operations">操作</th>
         </tr>
       </thead>
       <tbody>
@@ -52,8 +48,8 @@
           <td data-label="編號">{{ q.id }}</td>
           <td data-label="問卷名稱" class="quiz-name">{{ q.title }}</td>
           <td data-label="狀態"><span class="quiz-status" [class.quiz-status--open]="q.status === 'IN_PROGRESS'">{{ getStatusText(q.status) }}</span></td>
-          <td data-label="開始日期">{{ q.startDate || '—' }}</td>
-          <td data-label="結束日期">{{ q.endDate || '—' }}</td>
+          <td data-label="開始日期" class="quiz-date">{{ q.startDate || '—' }}</td>
+          <td data-label="結束日期" class="quiz-date">{{ q.endDate || '—' }}</td>
           <td data-label="操作">
             <button *ngIf="q.status === 'IN_PROGRESS'" type="button" (click)="fillQuiz(q.id)" class="btn-primary">填寫問卷</button>
             <span *ngIf="q.status !== 'IN_PROGRESS'">{{ q.status === 'NOT_STARTED' ? '尚未開放填寫' : '已停止收件' }}</span>

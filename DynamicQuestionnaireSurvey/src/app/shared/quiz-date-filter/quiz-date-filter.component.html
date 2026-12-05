@@ -1,0 +1,52 @@
+<label [for]="inputId">{{ label }}</label>
+<div class="date-field" [style.anchor-name]="'--' + inputId">
+  <input #textInput [id]="inputId" type="text" placeholder="yyyy/mm/dd" autocomplete="off"
+         [value]="value" (input)="valueChange.emit(textInput.value)">
+  <button #trigger type="button" class="calendar-trigger" [attr.popovertarget]="inputId + '-calendar'"
+          [attr.aria-label]="'開啟' + label + '日曆'" aria-haspopup="dialog">
+    <span class="calendar-icon" aria-hidden="true"></span>
+  </button>
+</div>
+
+<div #popup popover="auto" class="calendar" role="dialog" [id]="inputId + '-calendar'"
+     [attr.aria-label]="label + '日曆'" [style.position-anchor]="'--' + inputId"
+     (beforetoggle)="prepareCalendar($event)" (toggle)="focusActiveDay(popup)">
+  <header class="calendar-header">
+    <button type="button" class="calendar-nav" aria-label="上個月" (click)="changeMonth(-1)">‹</button>
+    <strong [id]="inputId + '-month'" aria-live="polite">{{ monthLabel }}</strong>
+    <button type="button" class="calendar-nav" aria-label="下個月" (click)="changeMonth(1)">›</button>
+  </header>
+
+  @let selected = selectedKey;
+  @let now = currentDay();
+  <table class="calendar-grid" role="grid" [attr.aria-labelledby]="inputId + '-month'"
+         (keydown)="moveFocus($event, popup)">
+    <thead>
+      <tr>
+        @for (weekday of weekdays; track weekday) {
+          <th scope="col" [attr.aria-label]="'星期' + weekday">{{ weekday }}</th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (week of weeks; track $index) {
+        <tr>
+          @for (day of week; track day.key) {
+            <td [attr.aria-selected]="day.key === selected">
+              <button type="button" class="calendar-day" [class.outside-month]="day.outsideMonth"
+                      [class.selected-day]="day.key === selected" [disabled]="day.disabled"
+                      [attr.aria-current]="day.date.getTime() === now.getTime() ? 'date' : null"
+                      [attr.aria-label]="day.label" [tabIndex]="day.date.getTime() === activeDate.getTime() ? 0 : -1"
+                      (click)="choose(day.date, popup, trigger)">{{ day.date.getUTCDate() }}</button>
+            </td>
+          }
+        </tr>
+      }
+    </tbody>
+  </table>
+
+  <footer class="calendar-footer">
+    <button type="button" (click)="choose(null, popup, trigger)">清除</button>
+    <button type="button" (click)="choose(now, popup, trigger)">今天</button>
+  </footer>
+</div>

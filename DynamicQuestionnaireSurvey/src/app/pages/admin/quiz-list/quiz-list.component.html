@@ -12,14 +12,10 @@
         問卷名稱
         <input type="search" [(ngModel)]="searchTitle" name="title" placeholder="輸入部分名稱">
       </label>
-      <label class="search-field">
-        開始日期
-        <input type="date" [(ngModel)]="startDate" name="startDate">
-      </label>
-      <label class="search-field">
-        結束日期
-        <input type="date" [(ngModel)]="endDate" name="endDate">
-      </label>
+      <app-quiz-date-filter class="search-field" inputId="quiz-start-date" label="開始日期"
+                            [(value)]="startDate" />
+      <app-quiz-date-filter class="search-field" inputId="quiz-end-date" label="結束日期"
+                            [(value)]="endDate" />
       <div class="search-actions">
         <button type="submit" [disabled]="isLoading || isDeleting">搜尋</button>
         <button type="button" (click)="clearFilters()" [disabled]="isLoading || isDeleting || !hasFilters">清除條件</button>
@@ -53,36 +49,39 @@
         <tr>
           <th scope="col">選取</th>
           <th scope="col">編號</th>
-          <th scope="col">問卷名稱</th>
+          <th scope="col" class="quiz-name-heading">問卷名稱</th>
           <th scope="col">狀態</th>
           <th scope="col">開始日期</th>
           <th scope="col">結束日期</th>
-          <th scope="col">操作</th>
+          <th scope="col" class="quiz-operations">操作</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let q of quizzes">
-          <td data-label="選取" [class.mobile-hidden]="!canDelete(q)">
-            <input *ngIf="canDelete(q)" type="checkbox" [attr.aria-label]="'選取 ' + q.title"
-                   [checked]="selectedQuizIds.includes(q.id)" [disabled]="isDeleting" (change)="toggleSelect(q.id, $event)">
+          <td data-label="選取" [class.mobile-hidden]="!isMyQuiz(q)">
+            <input *ngIf="isMyQuiz(q)" type="checkbox" [attr.aria-label]="'選取 ' + q.title"
+                   [attr.aria-describedby]="canDelete(q) ? null : 'delete-hint-' + q.id"
+                   [checked]="selectedQuizIds.includes(q.id)" [disabled]="isDeleting || !canDelete(q)"
+                   (change)="toggleSelect(q.id, $event)">
           </td>
           <td data-label="編號">{{ q.id }}</td>
           <td data-label="問卷名稱" class="quiz-name">{{ q.title }}</td>
           <td data-label="狀態"><span class="quiz-status" [class.quiz-status--open]="q.status === 'IN_PROGRESS'">{{ getStatusText(q.status) }}</span></td>
-          <td data-label="開始日期">{{ q.startDate || '—' }}</td>
-          <td data-label="結束日期">{{ q.endDate || '—' }}</td>
+          <td data-label="開始日期" class="quiz-date">{{ q.startDate || '—' }}</td>
+          <td data-label="結束日期" class="quiz-date">{{ q.endDate || '—' }}</td>
           <td data-label="操作">
             <div class="row-actions" *ngIf="isMyQuiz(q); else otherQuiz">
               <button type="button" (click)="editQuiz(q.id)" [disabled]="!canEdit(q)">編輯</button>
               <button type="button" (click)="viewStats(q.id)">查看統計</button>
-              <button type="button" (click)="deleteQuiz(q)" class="btn-danger" [disabled]="isDeleting || !canDelete(q)">刪除</button>
-              <small *ngIf="q.status === 'IN_PROGRESS'" class="field-hint">收件中，可查看統計。</small>
-              <small *ngIf="q.status === 'NOT_STARTED'" class="field-hint">已發布，可編輯，無法刪除。</small>
+              <button type="button" (click)="deleteQuiz(q)" class="btn-danger" [disabled]="isDeleting">刪除</button>
+              <small *ngIf="!canDelete(q)" class="field-hint" [id]="'delete-hint-' + q.id">{{ getDeleteRestriction(q) }}</small>
               <small *ngIf="q.status === 'ENDED'" class="field-hint">已結束，可查看統計或刪除。</small>
             </div>
             <ng-template #otherQuiz>
-              <button *ngIf="q.status === 'IN_PROGRESS'" type="button" (click)="fillQuiz(q.id)" class="btn-primary">填寫問卷</button>
-              <span *ngIf="q.status !== 'IN_PROGRESS'">他人建立的問卷</span>
+              <div class="row-actions">
+                <button *ngIf="q.status === 'IN_PROGRESS'" type="button" (click)="fillQuiz(q.id)" class="btn-primary">填寫問卷</button>
+                <span *ngIf="q.status !== 'IN_PROGRESS'">他人建立的問卷</span>
+              </div>
             </ng-template>
           </td>
         </tr>

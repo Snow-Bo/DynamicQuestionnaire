@@ -5,11 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { AdminQuizService } from '../../../core/services/admin-quiz.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { QuizResponseDto } from '../../../core/models/quiz.model';
+import { QuizDateFilterComponent, parseQuizDateRange } from '../../../shared/quiz-date-filter/quiz-date-filter.component';
 
 @Component({
   selector: 'app-admin-quiz-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, QuizDateFilterComponent],
   templateUrl: './quiz-list.component.html',
   styleUrls: ['./quiz-list.component.scss']   // 🌟 加這行，樣式才會套用
 })
@@ -59,8 +60,9 @@ export class AdminQuizListComponent implements OnInit {
   loadQuizzes(page = 0): void {
     if (page < 0 || this.isLoading || this.isDeleting) return;
     this.filterError = '';
-    if (this.startDate && this.endDate && this.startDate > this.endDate) {
-      this.filterError = '結束日期不可早於開始日期。';
+    const dates = parseQuizDateRange(this.startDate, this.endDate);
+    if ('error' in dates) {
+      this.filterError = dates.error;
       return;
     }
     this.errorMessage = '';
@@ -71,8 +73,8 @@ export class AdminQuizListComponent implements OnInit {
 
     this.adminService.getAdminQuizzes(
       this.searchTitle.trim() || undefined,
-      this.startDate || undefined,
-      this.endDate || undefined,
+      dates.startDate,
+      dates.endDate,
       this.currentPage,
       this.pageSize
     ).subscribe({
@@ -103,6 +105,12 @@ export class AdminQuizListComponent implements OnInit {
 
   canDelete(quiz: QuizResponseDto): boolean {
     return this.isMyQuiz(quiz) && (quiz.status === 'DRAFT' || quiz.status === 'ENDED');
+  }
+
+  getDeleteRestriction(quiz: QuizResponseDto): string {
+    if (quiz.status === 'IN_PROGRESS') return '問卷正在收件，結束後才能勾選或刪除。';
+    if (quiz.status === 'NOT_STARTED') return '問卷已發布，結束後才能勾選或刪除。';
+    return '只能刪除自己建立的草稿或已結束的問卷。';
   }
 
   toggleSelect(id: number, event: Event): void {
@@ -143,6 +151,11 @@ export class AdminQuizListComponent implements OnInit {
   }
 
   deleteQuiz(quiz: QuizResponseDto): void {
+    if (!this.canDelete(quiz)) {
+      this.actionMessage = '';
+      this.actionError = this.getDeleteRestriction(quiz);
+      return;
+    }
     this.removeQuizzes([quiz.id], '確定要刪除「' + quiz.title + '」嗎？');
   }
 

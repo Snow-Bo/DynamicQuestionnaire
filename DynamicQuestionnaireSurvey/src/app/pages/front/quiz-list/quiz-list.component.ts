@@ -5,11 +5,12 @@ import { Router, RouterModule } from '@angular/router';
 import { FrontQuizService } from '../../../core/services/front-quiz.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { QuizResponseDto } from '../../../core/models/quiz.model';
+import { QuizDateFilterComponent, parseQuizDateRange } from '../../../shared/quiz-date-filter/quiz-date-filter.component';
 
 @Component({
   selector: 'app-front-quiz-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, QuizDateFilterComponent],
   templateUrl: './quiz-list.component.html',
   styleUrls: ['./quiz-list.component.scss'] // 這裡幫您補上了 styleUrls，確保樣式檔有被載入
 })
@@ -53,8 +54,9 @@ export class FrontQuizListComponent implements OnInit {
   loadQuizzes(page = 0): void {
     if (page < 0 || this.isLoading) return;
     this.filterError = '';
-    if (this.startDate && this.endDate && this.startDate > this.endDate) {
-      this.filterError = '結束日期不可早於開始日期。';
+    const dates = parseQuizDateRange(this.startDate, this.endDate);
+    if ('error' in dates) {
+      this.filterError = dates.error;
       return;
     }
     this.errorMessage = '';
@@ -64,8 +66,8 @@ export class FrontQuizListComponent implements OnInit {
 
     this.frontService.getFrontQuizzes(
       this.searchTitle.trim(),
-      this.startDate,
-      this.endDate,
+      dates.startDate,
+      dates.endDate,
       this.currentPage,
       this.pageSize
     ).subscribe({
